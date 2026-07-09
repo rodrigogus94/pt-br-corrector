@@ -1,0 +1,22 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.swp
+
+# Pacotes gerados
+*.zip
+*.crx
+*.pem
+
+# Node (caso adicione ferramentas de build no futuro)
+node_modules/
+npm-debug.log*
+
+# Variáveis/segredos locais (nunca commitar chaves de API)
+.env
+.env.local

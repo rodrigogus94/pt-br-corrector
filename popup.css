@@ -1,0 +1,107 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  width: 300px;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1F2A2A;
+  background: #FBFAF7;
+}
+
+.pb-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #0F3B3A;
+  color: #FBFAF7;
+}
+.pb-mark { flex-shrink: 0; line-height: 0; }
+.pb-header h1 { font-size: 14px; margin: 0; }
+.pb-header p { font-size: 11px; margin: 2px 0 0; color: #BFE0DD; }
+
+main { padding: 14px 16px; }
+
+.pb-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid #E7E1D3;
+}
+
+input[type="checkbox"] {
+  appearance: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: #D8D2C2;
+  position: relative;
+  cursor: pointer;
+  outline: none;
+  transition: background .15s ease;
+}
+input[type="checkbox"]::before {
+  content: "";
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform .15s ease;
+}
+input[type="checkbox"]:checked { background: #2E8B8B; }
+input[type="checkbox"]:checked::before { transform: translateX(14px); }
+
+.pb-field { margin-bottom: 10px; }
+.pb-field label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  color: #55605F;
+}
+.pb-field select,
+.pb-field input[type="text"],
+.pb-field input[type="password"] {
+  width: 100%;
+  padding: 7px 8px;
+  font-size: 12.5px;
+  border-radius: 6px;
+  border: 1px solid #DDD6C8;
+  background: #fff;
+  color: #1F2A2A;
+}
+.pb-hint {
+  font-size: 10.5px;
+  color: #8A8578;
+  margin: 4px 0 0;
+}
+
+.pb-advanced {
+  margin: 10px 0;
+  font-size: 12px;
+}
+.pb-advanced summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #2E8B8B;
+  margin-bottom: 8px;
+}
+
+.pb-note {
+  font-size: 10.5px;
+  color: #8A8578;
+  line-height: 1.5;
+  margin-top: 6px;
+}
+
+footer {
+  padding: 8px 16px 12px;
+  font-size: 11px;
+  color: #2E8B8B;
+  min-height: 14px;
+}

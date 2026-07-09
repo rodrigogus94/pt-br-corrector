@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Corretor PT-BR</title>
+<link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="pb-header">
+    <div class="pb-mark">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+        <rect width="20" height="20" rx="5" fill="#0F3B3A"/>
+        <path d="M4.5 10.2 L8 13.5 L15.5 5.5" stroke="#E8A33D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <h1>Corretor PT-BR</h1>
+      <p>Ortografia e estilo, em tempo real</p>
+    </div>
+  </header>
+
+  <main>
+    <label class="pb-toggle-row">
+      <span>Correção ativa nesta janela</span>
+      <input type="checkbox" id="enabledToggle" />
+    </label>
+
+    <div class="pb-field">
+      <label for="languageSelect">Variante do idioma</label>
+      <select id="languageSelect">
+        <option value="pt-BR">Português (Brasil)</option>
+        <option value="pt-PT">Português (Portugal)</option>
+      </select>
+    </div>
+
+    <details class="pb-advanced">
+      <summary>Melhoria de texto com IA (opcional)</summary>
+
+      <div class="pb-field">
+        <label for="aiProvider">Provedor de IA</label>
+        <select id="aiProvider">
+          <option value="anthropic">Anthropic (Claude)</option>
+          <option value="openai">OpenAI (ChatGPT)</option>
+        </select>
+      </div>
+
+      <div class="pb-field">
+        <label for="aiApiKey">Sua chave de API</label>
+        <input type="password" id="aiApiKey" placeholder="sk-... ou chave da Anthropic" />
+        <p class="pb-hint">
+          Necessária para o botão "✨ Melhorar com IA" ao selecionar um texto.
+          A chave fica salva só no seu navegador e é usada direto na chamada à API.
+        </p>
+      </div>
+
+      <div class="pb-field">
+        <label for="aiModel">Modelo</label>
+        <input type="text" id="aiModel" placeholder="claude-haiku-4-5-20251001" />
+      </div>
+    </details>
+
+    <details class="pb-advanced">
+      <summary>Configurações avançadas</summary>
+
+      <div class="pb-field">
+        <label for="apiUrl">Endpoint de verificação</label>
+        <input type="text" id="apiUrl" placeholder="https://api.languagetool.org/v2/check" />
+        <p class="pb-hint">Troque aqui se você hospedar seu próprio servidor de verificação.</p>
+      </div>
+
+      <div class="pb-field">
+        <label for="apiKey">Chave da API de verificação (opcional)</label>
+        <input type="password" id="apiKey" placeholder="Somente para conta Premium" />
+      </div>
+
+      <div class="pb-field">
+        <label for="username">Usuário (opcional)</label>
+        <input type="text" id="username" placeholder="E-mail da conta Premium" />
+      </div>
+    </details>
+
+    <p class="pb-note">
+      A correção ortográfica usa um serviço de verificação gratuito, com limite
+      de requisições por minuto. Para uso intenso, configure uma chave própria
+      acima.
+    </p>
+  </main>
+
+  <footer>
+    <span id="statusMsg"></span>
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
