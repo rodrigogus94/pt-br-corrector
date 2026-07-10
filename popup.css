@@ -109,6 +109,34 @@ input[type="checkbox"]:checked::before { transform: translateX(14px); }
   margin-bottom: 8px;
 }
 
+.pb-add-word-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.pb-add-word-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  border-radius: 6px;
+  border: 1px solid #DDD6C8;
+  background: #fff;
+  color: #1F2A2A;
+}
+.pb-add-word-row button {
+  all: unset;
+  cursor: pointer;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: #2E8B8B;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.pb-add-word-row button:hover { background: #0F3B3A; }
+
 .pb-dictionary-list {
   list-style: none;
   margin: 0 0 8px;

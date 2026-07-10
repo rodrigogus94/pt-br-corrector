@@ -11,6 +11,8 @@ const els = {
   dictionaryList: document.getElementById("dictionaryList"),
   dictionaryEmpty: document.getElementById("dictionaryEmpty"),
   clearDictionary: document.getElementById("clearDictionary"),
+  addWordForm: document.getElementById("addWordForm"),
+  newWordInput: document.getElementById("newWordInput"),
   updateBanner: document.getElementById("updateBanner"),
   updateBannerText: document.getElementById("updateBannerText")
 };
@@ -57,6 +59,12 @@ async function init() {
     await renderDictionary();
     showStatus("Dicionário limpo.");
   });
+  els.addWordForm.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    await addWord(els.newWordInput.value);
+    els.newWordInput.value = "";
+    els.newWordInput.focus();
+  });
 
   await renderUpdateBanner();
   chrome.storage.onChanged.addListener((changes) => {
@@ -101,6 +109,20 @@ async function renderDictionary() {
     li.appendChild(removeBtn);
     els.dictionaryList.appendChild(li);
   });
+}
+
+async function addWord(rawWord) {
+  const word = rawWord.trim().toLowerCase();
+  if (!word) return;
+  const { userDictionary = [] } = await chrome.storage.sync.get("userDictionary");
+  const key = `word::${word}`;
+  if (userDictionary.includes(key)) {
+    showStatus("Essa palavra já está no dicionário.");
+    return;
+  }
+  await chrome.storage.sync.set({ userDictionary: [...userDictionary, key] });
+  await renderDictionary();
+  showStatus("Palavra adicionada ao dicionário.");
 }
 
 async function removeWord(word) {
