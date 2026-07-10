@@ -26,8 +26,12 @@ trecho selecionado com um clique usando IA.
   o balão de sugestão daquele erro específico.
 - Clique no selo para abrir o painel completo, com a explicação de cada
   problema e botões de correção — um clique aplica a sugestão.
-- Cada sugestão tem também um botão **"Ignorar"**, que remove aquele tipo
-  de aviso da página atual.
+- Em erros de ortografia, o botão de descartar chama-se **"Adicionar ao
+  dicionário"**: a palavra fica salva (via `chrome.storage.sync`) e nunca
+  mais gera aviso, em nenhum site. Em sugestões de estilo/gramática, o botão
+  é **"Ignorar"** e vale para aquele tipo de sugestão sempre que aparecer.
+  As palavras do dicionário podem ser vistas e removidas no popup da
+  extensão, em "Meu dicionário".
 - Os balões e painéis se reposicionam automaticamente para nunca saírem da
   tela: se não houver espaço embaixo, eles abrem para cima.
 - Em campos `contenteditable`, os erros também aparecem sublinhados
@@ -47,8 +51,17 @@ trecho selecionado com um clique usando IA.
 Clique no ícone da extensão na barra do Chrome para:
 - Ligar/desligar a correção;
 - Trocar entre `pt-BR` e `pt-PT`;
+- Ver, remover ou limpar as palavras do seu dicionário pessoal;
 - Configurar a chave de API para a melhoria de texto com IA;
 - Ajustar o endpoint de verificação ortográfica (ex.: um servidor próprio).
+
+### Aviso de atualização
+Como a extensão é instalada em modo desenvolvedor, o Chrome não a atualiza
+sozinho. A cada ~12h (e ao abrir o navegador), a extensão compara sua versão
+instalada com o `manifest.json` do repositório no GitHub. Se houver uma
+versão mais nova, aparece um selo no ícone da extensão e um aviso no popup
+com um link para o repositório — a atualização em si continua manual
+(`git pull` na pasta + "Recarregar" em `chrome://extensions`).
 
 ## Limitações importantes
 
@@ -106,6 +119,8 @@ mantenha o aviso de copyright original.
 
 - Atalho de teclado para abrir o painel ou disparar a melhoria com IA;
 - Cache local para reduzir chamadas repetidas em textos já revisados;
-- Suporte a dicionário pessoal (palavras a ignorar sempre, mesmo após
-  recarregar a página);
 - Histórico de melhorias feitas com IA, para desfazer facilmente.
+- Suporte ao Google Docs/Slides/Sheets não está no roteiro: esses editores
+  renderizam o texto em `<canvas>`/SVG em vez de DOM editável comum, o que
+  exige uma integração muito mais complexa (via árvore de acessibilidade) e
+  frágil a cada atualização do Google.

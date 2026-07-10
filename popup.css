@@ -20,6 +20,23 @@ body {
 .pb-header h1 { font-size: 14px; margin: 0; }
 .pb-header p { font-size: 11px; margin: 2px 0 0; color: #BFE0DD; }
 
+.pb-update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 16px;
+  background: #FCE8D6;
+  color: #6B4A1E;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.pb-update-banner[hidden] { display: none; }
+.pb-update-banner a {
+  color: #0F3B3A;
+  white-space: nowrap;
+}
+
 main { padding: 14px 16px; }
 
 .pb-toggle-row {
@@ -91,6 +108,44 @@ input[type="checkbox"]:checked::before { transform: translateX(14px); }
   color: #2E8B8B;
   margin-bottom: 8px;
 }
+
+.pb-dictionary-list {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+  max-height: 120px;
+  overflow-y: auto;
+  border: 1px solid #E7E1D3;
+  border-radius: 6px;
+}
+.pb-dictionary-list:empty { display: none; }
+.pb-dictionary-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  font-size: 12px;
+  border-bottom: 1px solid #EFEAE0;
+}
+.pb-dictionary-item:last-child { border-bottom: none; }
+.pb-dictionary-item button {
+  all: unset;
+  cursor: pointer;
+  color: #8A8578;
+  font-size: 13px;
+  line-height: 1;
+  padding: 2px 4px;
+}
+.pb-dictionary-item button:hover { color: #E24C4C; }
+
+.pb-link-btn {
+  all: unset;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #2E8B8B;
+}
+.pb-link-btn:hover { text-decoration: underline; }
 
 .pb-note {
   font-size: 10.5px;

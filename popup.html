@@ -19,6 +19,13 @@
     </div>
   </header>
 
+  <div id="updateBanner" class="pb-update-banner" hidden>
+    <span id="updateBannerText"></span>
+    <a href="https://github.com/rodrigogus94/pt-br-corrector" target="_blank" rel="noopener">
+      Ver no GitHub
+    </a>
+  </div>
+
   <main>
     <label class="pb-toggle-row">
       <span>Correção ativa nesta janela</span>
@@ -32,6 +39,17 @@
         <option value="pt-PT">Português (Portugal)</option>
       </select>
     </div>
+
+    <details class="pb-advanced">
+      <summary>Meu dicionário</summary>
+      <p class="pb-hint">
+        Palavras que você marcou como "Adicionar ao dicionário" não geram mais
+        aviso de ortografia, em nenhum site.
+      </p>
+      <ul id="dictionaryList" class="pb-dictionary-list"></ul>
+      <p id="dictionaryEmpty" class="pb-hint">Nenhuma palavra adicionada ainda.</p>
+      <button type="button" id="clearDictionary" class="pb-link-btn">Limpar dicionário</button>
+    </details>
 
     <details class="pb-advanced">
       <summary>Melhoria de texto com IA (opcional)</summary>

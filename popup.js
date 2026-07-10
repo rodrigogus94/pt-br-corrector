@@ -7,7 +7,12 @@ const els = {
   aiProvider: document.getElementById("aiProvider"),
   aiApiKey: document.getElementById("aiApiKey"),
   aiModel: document.getElementById("aiModel"),
-  status: document.getElementById("statusMsg")
+  status: document.getElementById("statusMsg"),
+  dictionaryList: document.getElementById("dictionaryList"),
+  dictionaryEmpty: document.getElementById("dictionaryEmpty"),
+  clearDictionary: document.getElementById("clearDictionary"),
+  updateBanner: document.getElementById("updateBanner"),
+  updateBannerText: document.getElementById("updateBannerText")
 };
 
 const KEYS = [
@@ -45,6 +50,64 @@ async function init() {
   });
   els.aiApiKey.addEventListener("change", save);
   els.aiModel.addEventListener("change", save);
+
+  await renderDictionary();
+  els.clearDictionary.addEventListener("click", async () => {
+    await chrome.storage.sync.set({ userDictionary: [] });
+    await renderDictionary();
+    showStatus("Dicionário limpo.");
+  });
+
+  await renderUpdateBanner();
+  chrome.storage.onChanged.addListener((changes) => {
+    if (changes.userDictionary) renderDictionary();
+    if (changes.updateAvailable || changes.latestVersion) renderUpdateBanner();
+  });
+}
+
+async function renderUpdateBanner() {
+  const { updateAvailable, latestVersion } = await chrome.storage.local.get([
+    "updateAvailable",
+    "latestVersion"
+  ]);
+  els.updateBanner.hidden = !updateAvailable;
+  if (updateAvailable) {
+    els.updateBannerText.textContent = `Nova versão disponível (${latestVersion}). Atualize com git pull e recarregue a extensão.`;
+  }
+}
+
+async function renderDictionary() {
+  const { userDictionary = [] } = await chrome.storage.sync.get("userDictionary");
+  const words = userDictionary
+    .filter((key) => key.startsWith("word::"))
+    .map((key) => key.slice("word::".length))
+    .sort((a, b) => a.localeCompare(b, "pt-BR"));
+
+  els.dictionaryList.innerHTML = "";
+  els.dictionaryEmpty.style.display = words.length ? "none" : "block";
+  els.clearDictionary.style.display = words.length ? "inline" : "none";
+
+  words.forEach((word) => {
+    const li = document.createElement("li");
+    li.className = "pb-dictionary-item";
+    const span = document.createElement("span");
+    span.textContent = word;
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "✕";
+    removeBtn.title = "Remover do dicionário";
+    removeBtn.addEventListener("click", () => removeWord(word));
+    li.appendChild(span);
+    li.appendChild(removeBtn);
+    els.dictionaryList.appendChild(li);
+  });
+}
+
+async function removeWord(word) {
+  const { userDictionary = [] } = await chrome.storage.sync.get("userDictionary");
+  const updated = userDictionary.filter((key) => key !== `word::${word}`);
+  await chrome.storage.sync.set({ userDictionary: updated });
+  await renderDictionary();
 }
 
 function updateModelPlaceholder() {
