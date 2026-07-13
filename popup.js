@@ -7,19 +7,32 @@ const els = {
   aiProvider: document.getElementById("aiProvider"),
   aiApiKey: document.getElementById("aiApiKey"),
   aiModel: document.getElementById("aiModel"),
+  githubRepo: document.getElementById("githubRepo"),
   status: document.getElementById("statusMsg"),
-  dictionaryList: document.getElementById("dictionaryList"),
-  dictionaryEmpty: document.getElementById("dictionaryEmpty"),
-  clearDictionary: document.getElementById("clearDictionary"),
-  addWordForm: document.getElementById("addWordForm"),
-  newWordInput: document.getElementById("newWordInput"),
+
+  docsClientId: document.getElementById("docsClientId"),
+  docsClientSecret: document.getElementById("docsClientSecret"),
+  docsRedirectUri: document.getElementById("docsRedirectUri"),
+  docsDisconnectBtn: document.getElementById("docsDisconnectBtn"),
+  docsAuthStatus: document.getElementById("docsAuthStatus"),
+
+  dictCount: document.getElementById("dictCount"),
+  dictList: document.getElementById("dictList"),
+  dictWordInput: document.getElementById("dictWordInput"),
+  dictAddBtn: document.getElementById("dictAddBtn"),
+
+  currentVersion: document.getElementById("currentVersion"),
+  checkUpdatesBtn: document.getElementById("checkUpdatesBtn"),
+  updateCheckStatus: document.getElementById("updateCheckStatus"),
   updateBanner: document.getElementById("updateBanner"),
-  updateBannerText: document.getElementById("updateBannerText")
+  updateBannerText: document.getElementById("updateBannerText"),
+  updateBannerLink: document.getElementById("updateBannerLink")
 };
 
 const KEYS = [
   "enabled", "language", "apiUrl", "apiKey", "username",
-  "aiProvider", "aiApiKey", "aiModel"
+  "aiProvider", "aiApiKey", "aiModel", "githubRepo",
+  "docsClientId", "docsClientSecret"
 ];
 
 const MODEL_PLACEHOLDER = {
@@ -39,6 +52,10 @@ async function init() {
   els.aiProvider.value = stored.aiProvider || "anthropic";
   els.aiApiKey.value = stored.aiApiKey || "";
   els.aiModel.value = stored.aiModel || "";
+  els.githubRepo.value = stored.githubRepo || "";
+  els.docsClientId.value = stored.docsClientId || "";
+  els.docsClientSecret.value = stored.docsClientSecret || "";
+  els.docsRedirectUri.textContent = `https://${chrome.runtime.id}.chromiumapp.org/`;
   updateModelPlaceholder();
 
   els.enabled.addEventListener("change", save);
@@ -52,84 +69,21 @@ async function init() {
   });
   els.aiApiKey.addEventListener("change", save);
   els.aiModel.addEventListener("change", save);
+  els.githubRepo.addEventListener("change", save);
+  els.docsClientId.addEventListener("change", save);
+  els.docsClientSecret.addEventListener("change", save);
+  els.docsDisconnectBtn.addEventListener("click", onDocsDisconnectClick);
+
+  els.currentVersion.textContent = `v${chrome.runtime.getManifest().version}`;
+  els.checkUpdatesBtn.addEventListener("click", onCheckUpdatesClick);
+
+  els.dictAddBtn.addEventListener("click", onAddWord);
+  els.dictWordInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") onAddWord();
+  });
 
   await renderDictionary();
-  els.clearDictionary.addEventListener("click", async () => {
-    await chrome.storage.sync.set({ userDictionary: [] });
-    await renderDictionary();
-    showStatus("Dicionário limpo.");
-  });
-  els.addWordForm.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    await addWord(els.newWordInput.value);
-    els.newWordInput.value = "";
-    els.newWordInput.focus();
-  });
-
   await renderUpdateBanner();
-  chrome.storage.onChanged.addListener((changes) => {
-    if (changes.userDictionary) renderDictionary();
-    if (changes.updateAvailable || changes.latestVersion) renderUpdateBanner();
-  });
-}
-
-async function renderUpdateBanner() {
-  const { updateAvailable, latestVersion } = await chrome.storage.local.get([
-    "updateAvailable",
-    "latestVersion"
-  ]);
-  els.updateBanner.hidden = !updateAvailable;
-  if (updateAvailable) {
-    els.updateBannerText.textContent = `Nova versão disponível (${latestVersion}). Atualize com git pull e recarregue a extensão.`;
-  }
-}
-
-async function renderDictionary() {
-  const { userDictionary = [] } = await chrome.storage.sync.get("userDictionary");
-  const words = userDictionary
-    .filter((key) => key.startsWith("word::"))
-    .map((key) => key.slice("word::".length))
-    .sort((a, b) => a.localeCompare(b, "pt-BR"));
-
-  els.dictionaryList.innerHTML = "";
-  els.dictionaryEmpty.style.display = words.length ? "none" : "block";
-  els.clearDictionary.style.display = words.length ? "inline" : "none";
-
-  words.forEach((word) => {
-    const li = document.createElement("li");
-    li.className = "pb-dictionary-item";
-    const span = document.createElement("span");
-    span.textContent = word;
-    const removeBtn = document.createElement("button");
-    removeBtn.type = "button";
-    removeBtn.textContent = "✕";
-    removeBtn.title = "Remover do dicionário";
-    removeBtn.addEventListener("click", () => removeWord(word));
-    li.appendChild(span);
-    li.appendChild(removeBtn);
-    els.dictionaryList.appendChild(li);
-  });
-}
-
-async function addWord(rawWord) {
-  const word = rawWord.trim().toLowerCase();
-  if (!word) return;
-  const { userDictionary = [] } = await chrome.storage.sync.get("userDictionary");
-  const key = `word::${word}`;
-  if (userDictionary.includes(key)) {
-    showStatus("Essa palavra já está no dicionário.");
-    return;
-  }
-  await chrome.storage.sync.set({ userDictionary: [...userDictionary, key] });
-  await renderDictionary();
-  showStatus("Palavra adicionada ao dicionário.");
-}
-
-async function removeWord(word) {
-  const { userDictionary = [] } = await chrome.storage.sync.get("userDictionary");
-  const updated = userDictionary.filter((key) => key !== `word::${word}`);
-  await chrome.storage.sync.set({ userDictionary: updated });
-  await renderDictionary();
 }
 
 function updateModelPlaceholder() {
@@ -145,8 +99,12 @@ async function save() {
     username: els.username.value.trim(),
     aiProvider: els.aiProvider.value,
     aiApiKey: els.aiApiKey.value.trim(),
-    aiModel: els.aiModel.value.trim() || MODEL_PLACEHOLDER[els.aiProvider.value]
+    aiModel: els.aiModel.value.trim() || MODEL_PLACEHOLDER[els.aiProvider.value],
+    githubRepo: els.githubRepo.value.trim().replace(/^https?:\/\/github\.com\//i, "").replace(/\/+$/, ""),
+    docsClientId: els.docsClientId.value.trim(),
+    docsClientSecret: els.docsClientSecret.value.trim()
   });
+  els.githubRepo.value = (await chrome.storage.sync.get("githubRepo")).githubRepo || "";
   showStatus("Configurações salvas.");
 }
 
@@ -155,4 +113,95 @@ function showStatus(msg) {
   els.status.textContent = msg;
   clearTimeout(statusTimer);
   statusTimer = setTimeout(() => (els.status.textContent = ""), 1800);
+}
+
+// ---------- Dicionário pessoal ----------
+
+async function renderDictionary() {
+  const { userDictionary } = await chrome.storage.local.get(["userDictionary"]);
+  const words = (userDictionary || []).slice().sort();
+  els.dictCount.textContent = words.length;
+  els.dictList.innerHTML = "";
+
+  if (words.length === 0) {
+    const li = document.createElement("li");
+    li.className = "pb-dict-empty";
+    li.textContent = "Nenhuma palavra adicionada ainda.";
+    els.dictList.appendChild(li);
+    return;
+  }
+
+  words.forEach((word) => {
+    const li = document.createElement("li");
+    const span = document.createElement("span");
+    span.textContent = word;
+    const removeBtn = document.createElement("button");
+    removeBtn.className = "pb-dict-remove";
+    removeBtn.textContent = "✕";
+    removeBtn.title = "Remover do dicionário";
+    removeBtn.addEventListener("click", () => removeWord(word));
+    li.appendChild(span);
+    li.appendChild(removeBtn);
+    els.dictList.appendChild(li);
+  });
+}
+
+async function onAddWord() {
+  const word = els.dictWordInput.value.trim().toLowerCase();
+  if (!word) return;
+  const { userDictionary } = await chrome.storage.local.get(["userDictionary"]);
+  const set = new Set(userDictionary || []);
+  set.add(word);
+  await chrome.storage.local.set({ userDictionary: Array.from(set) });
+  els.dictWordInput.value = "";
+  await renderDictionary();
+  showStatus("Palavra adicionada ao dicionário.");
+}
+
+async function removeWord(word) {
+  const { userDictionary } = await chrome.storage.local.get(["userDictionary"]);
+  const set = new Set(userDictionary || []);
+  set.delete(word);
+  await chrome.storage.local.set({ userDictionary: Array.from(set) });
+  await renderDictionary();
+}
+
+// ---------- Google Docs (OAuth) ----------
+
+async function onDocsDisconnectClick() {
+  await chrome.runtime.sendMessage({ type: "DOCS_DISCONNECT" });
+  els.docsAuthStatus.textContent = "Desconectado. Na próxima vez você vai autorizar de novo.";
+}
+
+// ---------- Checagem de atualizações ----------
+
+async function renderUpdateBanner() {
+  const { updateAvailable } = await chrome.storage.local.get(["updateAvailable"]);
+  if (!updateAvailable) {
+    els.updateBanner.classList.add("pb-hidden");
+    return;
+  }
+  els.updateBannerText.textContent = `Nova versão disponível: v${updateAvailable.version}`;
+  els.updateBannerLink.href = updateAvailable.url;
+  els.updateBanner.classList.remove("pb-hidden");
+}
+
+async function onCheckUpdatesClick() {
+  els.checkUpdatesBtn.disabled = true;
+  els.updateCheckStatus.textContent = "Verificando…";
+  const resp = await chrome.runtime.sendMessage({ type: "CHECK_UPDATES" });
+  els.checkUpdatesBtn.disabled = false;
+
+  if (!resp?.ok) {
+    els.updateCheckStatus.textContent = `Erro: ${resp?.error || "falha desconhecida"}`;
+    return;
+  }
+  if (!resp.result.checked) {
+    els.updateCheckStatus.textContent = resp.result.reason || "Configure o repositório acima.";
+    return;
+  }
+  els.updateCheckStatus.textContent = resp.result.isNewer
+    ? `Nova versão disponível: v${resp.result.latestVersion}`
+    : "Você já está na versão mais recente.";
+  await renderUpdateBanner();
 }

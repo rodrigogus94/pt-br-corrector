@@ -32,6 +32,13 @@ Opcionalmente, se você configurar uma chave de API própria, o recurso de
 "Melhorar com IA" envia o texto selecionado para a API da Anthropic ou da
 OpenAI (conforme sua escolha).
 
+Se você configurar o suporte ao Google Docs (opcional, exige criar sua
+própria credencial no Google Cloud Console), a extensão passa a se
+comunicar diretamente com a **API oficial do Google Docs**, autenticada
+via OAuth com a sua conta Google, para ler e editar o conteúdo do
+documento ativo quando você clicar em "Ativar Corretor PT-BR". Nenhum
+outro documento é acessado além do que está aberto na aba ativa.
+
 Este projeto **não é afiliado, endossado ou patrocinado** por nenhum desses
 provedores. As chaves de API, quando configuradas, são fornecidas e geridas
 pelo próprio usuário e ficam salvas apenas localmente no navegador

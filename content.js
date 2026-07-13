@@ -12,6 +12,7 @@
     debounceTimer: null,
     checkToken: 0,
     ignoredKeys: new Set(),
+    userDictionary: new Set(),
     aiSelection: null // { el, start, end, text }
   };
 
@@ -33,25 +34,29 @@
     const stored = await chrome.storage.sync.get(null);
     STATE.settings = stored;
     STATE.enabled = stored.enabled !== false;
-    STATE.ignoredKeys = new Set(stored.userDictionary || []);
 
-    chrome.storage.onChanged.addListener((changes) => {
-      if (changes.enabled) {
-        STATE.enabled = changes.enabled.newValue !== false;
-        if (!STATE.enabled) clearAll();
+    const localData = await chrome.storage.local.get(["userDictionary"]);
+    STATE.userDictionary = new Set(localData.userDictionary || []);
+
+    chrome.storage.onChanged.addListener((changes, areaName) => {
+      if (areaName === "sync") {
+        if (changes.enabled) {
+          STATE.enabled = changes.enabled.newValue !== false;
+          if (!STATE.enabled) clearAll();
+        }
+        Object.keys(changes).forEach((k) => {
+          STATE.settings[k] = changes[k].newValue;
+        });
       }
-      if (changes.userDictionary) {
-        STATE.ignoredKeys = new Set(changes.userDictionary.newValue || []);
-        STATE.lastMatches = STATE.lastMatches.filter((m) => !STATE.ignoredKeys.has(matchKey(m)));
+      if (areaName === "local" && changes.userDictionary) {
+        STATE.userDictionary = new Set(changes.userDictionary.newValue || []);
         if (STATE.activeEl) {
+          STATE.lastMatches = STATE.lastMatches.filter((m) => !isInUserDictionary(m));
           renderBadge(STATE.activeEl);
           applyDomHighlights(STATE.activeEl);
           if (document.getElementById("ptbr-panel")) renderPanel(STATE.activeEl);
         }
       }
-      Object.keys(changes).forEach((k) => {
-        STATE.settings[k] = changes[k].newValue;
-      });
     });
 
     document.addEventListener("focusin", onFocusIn, true);
@@ -120,24 +125,44 @@
     }
 
     const allMatches = resp.data?.matches || [];
-    STATE.lastMatches = allMatches.filter((m) => !STATE.ignoredKeys.has(matchKey(m)));
+    STATE.lastMatches = allMatches.filter(
+      (m) => !STATE.ignoredKeys.has(matchKey(m)) && !isInUserDictionary(m)
+    );
     renderBadge(el);
     applyDomHighlights(el);
     if (document.getElementById("ptbr-panel")) renderPanel(el);
   }
 
+  function matchWord(match) {
+    const ctx = match.context;
+    return ctx ? ctx.text.slice(ctx.offset, ctx.offset + ctx.length).trim() : "";
+  }
+
+  function isInUserDictionary(match) {
+    const word = matchWord(match).toLowerCase();
+    return word && STATE.userDictionary.has(word);
+  }
+
+  async function addToDictionary(word) {
+    const normalized = word.trim().toLowerCase();
+    if (!normalized) return;
+    STATE.userDictionary.add(normalized);
+    const list = Array.from(STATE.userDictionary);
+    await chrome.storage.local.set({ userDictionary: list });
+    STATE.lastMatches = STATE.lastMatches.filter((m) => matchWord(m).toLowerCase() !== normalized);
+    if (STATE.activeEl) {
+      renderBadge(STATE.activeEl);
+      applyDomHighlights(STATE.activeEl);
+      if (document.getElementById("ptbr-panel")) renderPanel(STATE.activeEl);
+    }
+  }
+
   function matchKey(match) {
+    const ruleId = match.rule?.id || match.rule?.category?.id || "generic";
     const ctx = match.context;
     const surface = ctx
       ? ctx.text.slice(ctx.offset, ctx.offset + ctx.length)
       : String(match.offset);
-    const isSpelling = (match.rule?.issueType || "") === "misspelling";
-    if (isSpelling) {
-      // Erros de ortografia viram entradas do dicionário pessoal: a palavra
-      // passa a ser ignorada em qualquer contexto, não só nesta página.
-      return `word::${surface.trim().toLowerCase()}`;
-    }
-    const ruleId = match.rule?.id || match.rule?.category?.id || "generic";
     return `${ruleId}::${surface.trim().toLowerCase()}`;
   }
 
@@ -149,7 +174,6 @@
       applyDomHighlights(STATE.activeEl);
       if (document.getElementById("ptbr-panel")) renderPanel(STATE.activeEl);
     }
-    chrome.storage.sync.set({ userDictionary: Array.from(STATE.ignoredKeys) });
   }
 
   // ---------- Clique numa palavra sublinhada / ponto do campo ----------
@@ -372,22 +396,23 @@
     const badge = document.getElementById("ptbr-badge");
     if (!el || !badge || badge.classList.contains("ptbr-hidden")) return;
     const r = el.getBoundingClientRect();
-    const badgeSize = 22; // largura/altura aproximada, incluindo borda
-    const gap = 4;
-    const vh = window.innerHeight;
+    const badgeSize = badge.offsetWidth || 20;
     const vw = document.documentElement.clientWidth;
 
-    // Fica logo abaixo do campo, fora da caixa; se não houver espaço embaixo,
-    // "vira" para cima do campo (também fora da caixa).
-    let top = r.bottom + gap;
-    if (top + badgeSize > vh) top = r.top - badgeSize - gap;
+    // Fica encostado na quina externa superior-direita do campo, fora da
+    // área de digitação (nunca sobrepondo o texto digitado).
+    let left = r.right + window.scrollX + 4;
+    let top = r.top + window.scrollY - badgeSize / 2;
 
-    let left = r.right - badgeSize;
-    if (left + badgeSize > vw - 4) left = vw - badgeSize - 4;
-    if (left < 4) left = 4;
+    // Se não houver espaço à direita (campo colado na borda da tela),
+    // encosta o selo por fora, acima do campo, em vez de invadir o texto.
+    if (left + badgeSize > window.scrollX + vw - 4) {
+      left = r.right + window.scrollX - badgeSize;
+      top = r.top + window.scrollY - badgeSize - 4;
+    }
 
-    badge.style.top = `${Math.max(top + window.scrollY, 0)}px`;
-    badge.style.left = `${left + window.scrollX}px`;
+    badge.style.top = `${Math.max(top, window.scrollY + 2)}px`;
+    badge.style.left = `${left}px`;
     const panel = document.getElementById("ptbr-panel");
     if (panel) positionFloating(panel, r, { preferBelow: true, minWidth: 320 });
   }
@@ -497,19 +522,27 @@
 
     const ignoreBtn = document.createElement("button");
     ignoreBtn.className = "ptbr-ignore-btn";
-    if (isSpelling) {
-      ignoreBtn.textContent = "Adicionar ao dicionário";
-      ignoreBtn.title = "Nunca mais avisar sobre esta palavra, em nenhum site";
-    } else {
-      ignoreBtn.textContent = "Ignorar";
-      ignoreBtn.title = "Ignorar este tipo de sugestão sempre que aparecer";
-    }
+    ignoreBtn.textContent = "Ignorar";
+    ignoreBtn.title = "Ignorar este tipo de sugestão nesta página";
     ignoreBtn.addEventListener("click", (ev) => {
       ev.stopPropagation();
       ignoreMatch(match);
       if (onApplied) onApplied();
     });
     actionsRow.appendChild(ignoreBtn);
+
+    if (isSpelling && matchWord(match)) {
+      const dictBtn = document.createElement("button");
+      dictBtn.className = "ptbr-ignore-btn";
+      dictBtn.textContent = "+ Dicionário";
+      dictBtn.title = "Adicionar esta palavra ao seu dicionário pessoal";
+      dictBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        addToDictionary(matchWord(match));
+        if (onApplied) onApplied();
+      });
+      actionsRow.appendChild(dictBtn);
+    }
 
     item.appendChild(actionsRow);
 

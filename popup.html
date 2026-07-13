@@ -19,14 +19,17 @@
     </div>
   </header>
 
-  <div id="updateBanner" class="pb-update-banner" hidden>
+  <div id="updateBanner" class="pb-update-banner pb-hidden">
     <span id="updateBannerText"></span>
-    <a href="https://github.com/rodrigogus94/pt-br-corrector" target="_blank" rel="noopener">
-      Ver no GitHub
-    </a>
+    <a id="updateBannerLink" href="#" target="_blank" rel="noopener">Ver versão</a>
   </div>
 
   <main>
+    <a href="scratchpad.html" target="_blank" class="pb-scratchpad-link">
+      📝 Abrir bloco de notas
+      <small>Para Google Docs, Planilhas, Apresentações e qualquer lugar sem suporte direto — cole, corrija e cole de volta.</small>
+    </a>
+
     <label class="pb-toggle-row">
       <span>Correção ativa nesta janela</span>
       <input type="checkbox" id="enabledToggle" />
@@ -40,19 +43,45 @@
       </select>
     </div>
 
-    <details class="pb-advanced">
-      <summary>Meu dicionário</summary>
+    <details class="pb-advanced" open>
+      <summary>Meu dicionário (<span id="dictCount">0</span> palavras)</summary>
+
+      <div class="pb-dict-add">
+        <input type="text" id="dictWordInput" placeholder="Adicionar palavra..." />
+        <button id="dictAddBtn" type="button">Adicionar</button>
+      </div>
+
+      <ul id="dictList" class="pb-dict-list"></ul>
       <p class="pb-hint">
-        Palavras que você marcou como "Adicionar ao dicionário" não geram mais
-        aviso de ortografia, em nenhum site.
+        Palavras que você marcar como "+ Dicionário" nas sugestões, ou
+        adicionar aqui, deixam de ser sinalizadas como erro. Fica salvo
+        apenas neste navegador.
       </p>
-      <form id="addWordForm" class="pb-add-word-row">
-        <input type="text" id="newWordInput" placeholder="Adicionar palavra…" autocomplete="off" />
-        <button type="submit" id="addWordBtn">Adicionar</button>
-      </form>
-      <ul id="dictionaryList" class="pb-dictionary-list"></ul>
-      <p id="dictionaryEmpty" class="pb-hint">Nenhuma palavra adicionada ainda.</p>
-      <button type="button" id="clearDictionary" class="pb-link-btn">Limpar dicionário</button>
+    </details>
+
+    <details class="pb-advanced">
+      <summary>Google Docs (OAuth, opcional)</summary>
+
+      <div class="pb-field">
+        <label for="docsClientId">Client ID</label>
+        <input type="text" id="docsClientId" placeholder="123...apps.googleusercontent.com" />
+      </div>
+
+      <div class="pb-field">
+        <label for="docsClientSecret">Client Secret</label>
+        <input type="password" id="docsClientSecret" placeholder="GOCSPX-..." />
+        <p class="pb-hint">
+          Crie um cliente OAuth do tipo "Aplicativo da Web" no Google Cloud
+          Console, com o redirect URI
+          <code id="docsRedirectUri"></code> autorizado. Veja o passo a passo
+          no README.
+        </p>
+      </div>
+
+      <button id="docsDisconnectBtn" type="button" class="pb-secondary-btn">
+        Desconectar conta do Google
+      </button>
+      <p class="pb-hint" id="docsAuthStatus"></p>
     </details>
 
     <details class="pb-advanced">
@@ -99,6 +128,29 @@
         <label for="username">Usuário (opcional)</label>
         <input type="text" id="username" placeholder="E-mail da conta Premium" />
       </div>
+    </details>
+
+    <details class="pb-advanced">
+      <summary>Atualizações</summary>
+
+      <div class="pb-field">
+        <label>Versão instalada</label>
+        <p class="pb-version" id="currentVersion">—</p>
+      </div>
+
+      <div class="pb-field">
+        <label for="githubRepo">Repositório do GitHub (dono/repo)</label>
+        <input type="text" id="githubRepo" placeholder="ex.: rodrigosantana/pt-br-corrector" />
+        <p class="pb-hint">
+          Configure para receber um aviso quando uma nova versão for
+          publicada nas Releases do GitHub.
+        </p>
+      </div>
+
+      <button id="checkUpdatesBtn" type="button" class="pb-secondary-btn">
+        Verificar atualizações agora
+      </button>
+      <p class="pb-hint" id="updateCheckStatus"></p>
     </details>
 
     <p class="pb-note">

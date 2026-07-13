@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Bloco de notas — Corretor PT-BR</title>
+<link rel="stylesheet" href="content.css" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #F3F0E7;
+    color: #1F2A2A;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    padding: 18px 28px;
+    background: #0F3B3A;
+    color: #FBFAF7;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { font-size: 16px; margin: 0; }
+  header p { font-size: 12.5px; margin: 3px 0 0; color: #BFE0DD; }
+
+  main {
+    flex: 1;
+    max-width: 760px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 24px 20px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pb-steps {
+    background: #FFFFFF;
+    border: 1px solid #E7E1D3;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .pb-steps ol { margin: 6px 0 0; padding-left: 20px; }
+  .pb-steps b { color: #0F3B3A; }
+
+  #scratchpad {
+    width: 100%;
+    min-height: 340px;
+    resize: vertical;
+    padding: 16px;
+    font-size: 15px;
+    line-height: 1.6;
+    border-radius: 10px;
+    border: 1px solid #DDD6C8;
+    background: #FFFFFF;
+    color: #1F2A2A;
+    font-family: inherit;
+  }
+  #scratchpad:focus { outline: 2px solid #2E8B8B; outline-offset: 1px; }
+
+  .pb-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .pb-btn {
+    all: unset;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 16px;
+    border-radius: 8px;
+  }
+  .pb-btn-primary { background: #2E8B8B; color: #fff; }
+  .pb-btn-primary:hover { background: #256f6f; }
+  .pb-btn-secondary { background: #E8F3F2; color: #0F3B3A; border: 1px solid #C7DFDD; }
+  .pb-btn-secondary:hover { background: #d9ecea; }
+
+  #copyStatus {
+    font-size: 12.5px;
+    color: #2E8B8B;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Bloco de notas do Corretor PT-BR</h1>
+      <p>Para usar com Google Docs, Planilhas, Apresentações ou qualquer lugar sem campo de texto compatível.</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="pb-steps">
+      Como usar:
+      <ol>
+        <li>No Google Docs (ou onde for), selecione o texto e copie (<b>Ctrl+A</b> depois <b>Ctrl+C</b>, ou selecione só um trecho).</li>
+        <li>Cole aqui embaixo (<b>Ctrl+V</b>) e corrija normalmente — clique nas palavras sublinhadas ou no selo de sugestões, selecione um trecho para melhorar com IA, etc. Funciona igual ao resto da extensão.</li>
+        <li>Quando terminar, clique em <b>"Copiar texto corrigido"</b> e cole de volta (<b>Ctrl+V</b>) no documento original, substituindo o texto selecionado.</li>
+      </ol>
+    </div>
+
+    <textarea id="scratchpad" placeholder="Cole aqui o texto que você quer revisar..."></textarea>
+
+    <div class="pb-actions">
+      <button class="pb-btn pb-btn-primary" id="copyBtn">Copiar texto corrigido</button>
+      <button class="pb-btn pb-btn-secondary" id="clearBtn">Limpar</button>
+      <span id="copyStatus"></span>
+    </div>
+  </main>
+
+  <script src="content.js"></script>
+  <script src="scratchpad.js"></script>
+</body>
+</html>

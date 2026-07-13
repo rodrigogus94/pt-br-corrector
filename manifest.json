@@ -1,19 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Corretor PT-BR — Ortografia e Estilo",
-  "version": "1.1.0",
-  "description": "Corrige ortografia e sugere melhorias de estilo em português do Brasil enquanto você digita em qualquer site, com opção de melhorar textos selecionados usando IA.",
+  "version": "1.2.2",
+  "description": "Corrige ortografia e sugere melhorias de estilo em português do Brasil enquanto você digita em qualquer site, incluindo o Google Docs, com dicionário pessoal e melhoria de texto com IA.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA72FXCJrEE5fc7QznFWvx4nE4VMyTBcTCN82YKmWfvrzoLGWHcKeS8/s7KwMSyqV/dXmiWqCKjPGTonkfChJwMoKND3o+t3XlAj28hJd87KckXiQ15idKHq1CGWYKsacxfYMvA//S9wVkkX6FhArmbnQt1E7CP50vYKbpB8dTjXnFQFxOPC/yDiB0ob//nR2S4M9N64emHBYrsRnfS3xkC+u3YSnqueY74LnprowFCWiTrlsQsWKP0dq7j9/3dBSZtsQN8t9bF2h0nIV0CXNcknpKasdq2pIfAlDPdDOr/5uxdF9Cpcr1Makray52av+FZ34lBmfArsBrx5dqXSrEGwIDAQAB",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
   },
-  "permissions": ["storage", "activeTab", "scripting", "alarms"],
+  "permissions": ["storage", "activeTab", "scripting", "alarms", "identity"],
   "host_permissions": [
     "https://api.languagetool.org/*",
     "https://api.anthropic.com/*",
     "https://api.openai.com/*",
+    "https://api.github.com/*",
+    "https://docs.googleapis.com/*",
     "https://*/*",
     "http://*/*"
   ],
@@ -32,8 +35,15 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
+      "exclude_matches": ["https://docs.google.com/document/*"],
       "js": ["content.js"],
       "css": ["content.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://docs.google.com/document/*"],
+      "js": ["docs-integration.js"],
+      "css": ["docs-integration.css"],
       "run_at": "document_idle"
     }
   ]
